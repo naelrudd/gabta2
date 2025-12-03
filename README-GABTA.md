@@ -86,23 +86,57 @@ Akses aplikasi di: **http://localhost:8000**
 
 ## API Endpoints
 
+> Semua endpoint API mengembalikan response JSON dengan pola konsisten:
+>
+> ```json
+> {
+>   "success": true,
+>   "message": "Optional message",
+>   "data": { ... },      // atau array / collection
+>   "meta": { ... }       // hanya untuk endpoint dengan pagination
+> }
+> ```
+
 ### Authentication
 - `POST /api/auth/register` - Register user baru
 - `POST /api/auth/login` - Login
-- `POST /api/auth/logout` - Logout
-- `GET /api/user` - Get user profile
+- `POST /api/auth/logout` - Logout (butuh token)
+- `GET /api/user` - Get profil user yang sedang login
 
-### Sessions (Protected)
-- `GET /api/sessions` - List semua sesi
-- `POST /api/sessions` - Buat sesi baru (Staff/Admin)
-- `GET /api/sessions/{id}` - Detail sesi
-- `PUT /api/sessions/{id}` - Update sesi (Staff/Admin)
+### Sessions (Protected, butuh token)
+- `GET /api/sessions` - List semua sesi (mendukung filter `date`, `course_code`)
+- `POST /api/sessions` - Buat sesi baru (Teacher/Admin)
+- `GET /api/sessions/{id}` - Detail sesi (include creator & attendances)
+- `PUT /api/sessions/{id}` - Update sesi (Teacher/Admin)
+- `PUT /api/sessions/{id}/qr-settings` - Update pengaturan QR untuk sesi
 - `DELETE /api/sessions/{id}` - Hapus sesi (Admin)
 
+### Classes (Protected, Teacher/Admin)
+- `GET /api/classes` - List kelas milik teacher yang login
+- `POST /api/classes` - Buat kelas baru
+- `GET /api/classes/{id}` - Detail kelas + daftar sesi
+- `PUT /api/classes/{id}` - Update data kelas
+- `DELETE /api/classes/{id}` - Hapus kelas
+
+### Users (Protected, Admin)
+- `GET /api/users` - List user (mendukung filter `role`, `search`)
+- `POST /api/users` - Buat user baru oleh admin
+- `GET /api/users/{id}` - Detail user
+- `PUT /api/users/{id}` - Update user
+- `DELETE /api/users/{id}` - Hapus user
+
 ### Attendance (Protected)
-- `POST /api/attendance/submit` - Submit absensi
-- `GET /api/attendance/session/{id}` - List absensi per sesi (Staff/Admin)
-- `GET /api/attendance/user/{id}` - Riwayat absensi user
+- `POST /api/attendance/submit` - Submit absensi (berbasis session + QR + mode lain)
+- `GET /api/attendance/session/{id}` - List absensi per sesi (Teacher/Admin)
+- `GET /api/attendance/user/{id}` - Riwayat absensi per user
+
+### QR Code (Protected)
+- `POST /api/qr/validate` - Validasi QR code untuk suatu sesi
+
+### Email Verification (Public)
+- `POST /api/email/verify/send` - Kirim email verifikasi ke user
+- `GET /api/email/verify/{token}` - Verifikasi email berdasarkan token
+- `POST /api/email/verify/resend` - Kirim ulang email verifikasi
 
 ## Testing
 
